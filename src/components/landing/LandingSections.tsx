@@ -7,14 +7,19 @@ import { Button } from "@/components/ui/Button";
 
 export function Hero() {
   const { branding } = useTheme();
+  const backgroundUrl = branding.homepage_background_url || "/images/gautami-campus.png";
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      <div
-        className="absolute inset-0 bg-cover bg-center scale-105"
-        style={{ backgroundImage: `url(${branding.homepage_background_url})` }}
-      />
-      <div className="absolute inset-0 bg-gradient-to-br from-brand-primary/90 via-brand-primary/70 to-brand-secondary/80" />
+    <section className="relative min-h-[100dvh] flex items-center justify-center overflow-hidden bg-brand-primary">
+      <div className="absolute inset-0 flex items-center justify-center">
+        <img
+          src={backgroundUrl}
+          alt=""
+          aria-hidden
+          className="h-full w-full object-contain object-center"
+        />
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-b from-brand-primary/80 via-brand-primary/55 to-brand-secondary/70" />
 
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center text-white pt-20">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-sm mb-8 animate-fade-in">
@@ -37,7 +42,7 @@ export function Hero() {
             </Button>
           </Link>
           <Link href="/login">
-            <Button size="lg" variant="outline" className="w-full sm:w-auto border-white text-white hover:bg-white hover:text-brand-primary">
+            <Button size="lg" variant="outline-light" className="w-full sm:w-auto">
               Explore Network
             </Button>
           </Link>
@@ -113,9 +118,27 @@ export function SuccessStories() {
 
 export function EventShowcase() {
   const events = [
-    { title: "Annual Alumni Meet 2025", date: "Jul 2025", type: "Alumni Meet", location: "Main Campus" },
-    { title: "Tech Hackathon 2025", date: "Jun 2025", type: "Hackathon", location: "Innovation Lab" },
-    { title: "Faculty Development Webinar", date: "Aug 2025", type: "Webinar", location: "Online" },
+    {
+      title: "Annual Alumni Meet 2025",
+      date: "Jul 2025",
+      type: "Alumni Meet",
+      location: "Main Campus",
+      image: "/images/events/alumni-meet.jpg",
+    },
+    {
+      title: "Tech Hackathon 2025",
+      date: "Jun 2025",
+      type: "Hackathon",
+      location: "Innovation Lab",
+      image: "/images/events/hackathon.jpg",
+    },
+    {
+      title: "Faculty Development Webinar",
+      date: "Aug 2025",
+      type: "Webinar",
+      location: "Online",
+      image: "/images/events/webinar.jpg",
+    },
   ];
 
   return (
@@ -126,8 +149,17 @@ export function EventShowcase() {
         <div className="grid md:grid-cols-3 gap-6">
           {events.map((event) => (
             <div key={event.title} className="group overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:shadow-xl transition-all duration-300">
-              <div className="h-40 bg-gradient-to-br from-brand-primary to-brand-secondary flex items-end p-6">
-                <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur text-white text-xs font-medium">{event.type}</span>
+              <div className="relative h-40 overflow-hidden">
+                <img
+                  src={event.image}
+                  alt=""
+                  aria-hidden
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                <span className="absolute bottom-4 left-4 px-3 py-1 rounded-full bg-white/20 backdrop-blur text-white text-xs font-medium">
+                  {event.type}
+                </span>
               </div>
               <div className="p-6">
                 <h3 className="font-semibold text-lg mb-2 group-hover:text-brand-primary transition-colors">{event.title}</h3>

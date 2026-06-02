@@ -14,8 +14,9 @@ const defaultBranding: TenantBranding = {
   app_name: "Gautami Connect",
   logo_url: null,
   primary_color: "#1e3a5f",
-  secondary_color: "#2563eb",
-  homepage_background_url: "https://images.unsplash.com/photo-1562774053-701939374585?w=1920&q=80",
+  secondary_color: "#F5A142",
+  accent_color: "#A8C960",
+  homepage_background_url: "/images/gautami-campus.png",
   institution_details: "Empowering students and alumni to connect, collaborate, and grow.",
 };
 
@@ -42,6 +43,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         setBranding(branding);
         document.documentElement.style.setProperty("--brand-primary", branding.primary_color);
         document.documentElement.style.setProperty("--brand-secondary", branding.secondary_color);
+        document.documentElement.style.setProperty("--brand-accent", branding.accent_color || "#A8C960");
       })
       .catch(() => setBranding(defaultBranding));
   }, []);

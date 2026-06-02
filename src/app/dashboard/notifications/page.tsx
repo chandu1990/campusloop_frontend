@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Bell } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { DashboardPageShell } from "@/components/layout/DashboardPageShell";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { useNotifications } from "@/contexts/NotificationContext";
@@ -26,30 +27,32 @@ export default function NotificationsPage() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-2xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold">Notifications</h1>
-          {notifications.length > 0 && (
+      <DashboardPageShell
+        title="Notifications"
+        subtitle="Stay up to date with messages, events, and community activity."
+        actions={
+          notifications.length > 0 ? (
             <Button variant="outline" size="sm" onClick={markAllAsRead}>
               Mark all read
             </Button>
-          )}
-        </div>
-
+          ) : undefined
+        }
+      >
         {notifications.length === 0 ? (
           <Card className="p-12 text-center">
             <Bell className="w-12 h-12 mx-auto text-slate-300 mb-4" />
             <p className="text-slate-500">No new notifications</p>
           </Card>
         ) : (
-          notifications.map((n) => (
+          <div className="space-y-3">
+          {notifications.map((n) => (
             <button
               key={n.id}
               type="button"
               onClick={() => handleNotificationClick(n)}
               className="w-full text-left"
             >
-              <Card className="p-4 mb-3 hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
+              <Card className="p-5 hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
                 <div className="flex items-start gap-3">
                   <div className="w-2 h-2 rounded-full bg-brand-primary mt-2 flex-shrink-0" />
                   <div className="flex-1 min-w-0">
@@ -60,9 +63,10 @@ export default function NotificationsPage() {
                 </div>
               </Card>
             </button>
-          ))
+          ))}
+          </div>
         )}
-      </div>
+      </DashboardPageShell>
     </DashboardLayout>
   );
 }

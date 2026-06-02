@@ -310,6 +310,30 @@ export function canManageEvent(userId: number, userRole?: string, event?: Event)
   return event.creator.id === userId;
 }
 
+export function isEventUpcoming(event: Event) {
+  return new Date(event.starts_at) >= new Date();
+}
+
+export type EventListFilter = "upcoming" | "past";
+
+export function parseEventListFilter(value: string | null | undefined): EventListFilter {
+  return value === "past" ? "past" : "upcoming";
+}
+
+export function eventListFilterFromEvent(event: Event): EventListFilter {
+  return isEventUpcoming(event) ? "upcoming" : "past";
+}
+
+export function eventsListHref(filter: EventListFilter = "upcoming") {
+  return filter === "past" ? "/dashboard/events?filter=past" : "/dashboard/events";
+}
+
+export function eventDetailHref(eventId: number, filter: EventListFilter = "upcoming") {
+  return filter === "past"
+    ? `/dashboard/events/${eventId}?filter=past`
+    : `/dashboard/events/${eventId}`;
+}
+
 function buildEventPayload(values: EventFormValues, includeOrganizer = false) {
   const payload: Record<string, unknown> = {
     title: values.title.trim(),

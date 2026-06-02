@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { DashboardPageShell } from "@/components/layout/DashboardPageShell";
 import { PostCard } from "@/components/feed/PostCard";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -70,17 +71,28 @@ export default function DashboardPage() {
     await loadPosts();
   };
 
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-brand-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user || !token) return null;
+
   return (
     <DashboardLayout>
-      <div className="max-w-2xl mx-auto">
-        <h1 className="text-2xl font-bold mb-6">Community Feed</h1>
-
-        <Card className="p-4 mb-6">
+      <DashboardPageShell
+        title="Community Feed"
+        subtitle="Share updates, photos, and moments with your community."
+      >
+        <Card className="p-5 sm:p-6 mb-6">
           <textarea
             value={newPost}
             onChange={(e) => setNewPost(e.target.value)}
             placeholder="Share something with your community..."
-            className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent resize-none focus:outline-none focus:ring-2 focus:ring-brand-primary/50 min-h-[100px]"
+            className="w-full p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 resize-none focus:outline-none focus:ring-2 focus:ring-brand-primary/50 min-h-[120px] sm:min-h-[140px] text-[15px] leading-relaxed"
           />
           <FileUpload
             files={mediaFiles}
@@ -109,20 +121,26 @@ export default function DashboardPage() {
           <div className="flex justify-center py-12">
             <div className="w-8 h-8 border-4 border-brand-primary border-t-transparent rounded-full animate-spin" />
           </div>
+        ) : posts.length === 0 ? (
+          <Card className="p-12 text-center">
+            <p className="text-slate-500">No posts yet. Be the first to share something with your community.</p>
+          </Card>
         ) : (
-          posts.map((post) => (
-            <PostCard
-              key={post.id}
-              post={post}
-              token={token}
-              currentUserId={user!.id}
-              highlighted={post.id === highlightedPostId}
-              onLike={() => handleLike(post.id)}
-              onUpdate={loadPosts}
-            />
-          ))
+          <div className="space-y-5">
+            {posts.map((post) => (
+              <PostCard
+                key={post.id}
+                post={post}
+                token={token}
+                currentUserId={user.id}
+                highlighted={post.id === highlightedPostId}
+                onLike={() => handleLike(post.id)}
+                onUpdate={loadPosts}
+              />
+            ))}
+          </div>
         )}
-      </div>
+      </DashboardPageShell>
     </DashboardLayout>
   );
 }

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { DashboardPageShell } from "@/components/layout/DashboardPageShell";
 import { ChatList } from "@/components/chat/ChatList";
 import { ChatWindow } from "@/components/chat/ChatWindow";
 import { Card } from "@/components/ui/Card";
@@ -34,8 +35,12 @@ export default function ChatPageClient() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-6xl mx-auto h-[calc(100vh-8rem)]">
-        <Card className="h-full overflow-hidden flex">
+      <DashboardPageShell
+        title="Messages"
+        subtitle="Chat with people in your network."
+        width="wide"
+      >
+        <Card className="h-[calc(100vh-14rem)] overflow-hidden flex shadow-sm">
           <div className="w-full sm:w-80 lg:w-96 border-r border-slate-200 dark:border-slate-800 flex-shrink-0">
             <ChatList
               token={token}
@@ -69,7 +74,7 @@ export default function ChatPageClient() {
             )}
           </div>
         </Card>
-      </div>
+      </DashboardPageShell>
     </DashboardLayout>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import clsx from "clsx";
-import { Button } from "@/components/ui/Button";
 
 export type RsvpStatus = "going" | "maybe" | "not_going";
 
@@ -10,6 +9,10 @@ export const RSVP_OPTIONS: { value: RsvpStatus; label: string }[] = [
   { value: "maybe", label: "Maybe" },
   { value: "not_going", label: "Can't go" },
 ];
+
+export function canUserRsvpToEvents(role?: string) {
+  return role !== "admin";
+}
 
 export function rsvpConfirmationMessage(title: string, status: RsvpStatus) {
   switch (status) {
@@ -30,23 +33,33 @@ interface EventRsvpActionsProps {
 
 export function EventRsvpActions({ currentStatus, saving, onSelect }: EventRsvpActionsProps) {
   return (
-    <div className="flex flex-col items-end gap-2">
-      <p className="text-xs text-slate-500">Will you attend?</p>
-      <div className="flex flex-wrap justify-end gap-2">
+    <div>
+      <p className="text-xs font-medium text-slate-500 mb-2">Will you attend?</p>
+      <div
+        className="inline-flex w-full sm:w-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 p-1"
+        role="group"
+        aria-label="RSVP"
+      >
         {RSVP_OPTIONS.map(({ value, label }) => {
           const isActive = currentStatus === value;
 
           return (
-            <Button
+            <button
               key={value}
-              size="sm"
-              variant={isActive ? "primary" : "outline"}
+              type="button"
               disabled={saving}
               onClick={() => onSelect(value)}
-              className={clsx(isActive && value === "not_going" && "bg-slate-600 border-slate-600")}
+              className={clsx(
+                "flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-colors",
+                isActive
+                  ? value === "not_going"
+                    ? "bg-slate-600 text-white shadow-sm"
+                    : "bg-brand-primary text-white shadow-sm"
+                  : "text-slate-600 dark:text-slate-300 hover:text-brand-primary"
+              )}
             >
               {saving && isActive ? "Saving..." : label}
-            </Button>
+            </button>
           );
         })}
       </div>

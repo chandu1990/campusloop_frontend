@@ -1,13 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
+import { api } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
+import type { Branch } from "@/lib/types";
+
+const selectClassName =
+  "w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900";
 
 export default function RegisterPage() {
   const [form, setForm] = useState({
@@ -17,13 +22,29 @@ export default function RegisterPage() {
     first_name: "",
     last_name: "",
     role: "student",
+    branch_id: "",
     batch_year: "",
   });
+  const [branches, setBranches] = useState<Branch[]>([]);
+  const [branchesLoading, setBranchesLoading] = useState(true);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
   const { branding } = useTheme();
   const router = useRouter();
+
+  useEffect(() => {
+    api
+      .getBranches()
+      .then(({ data }) => {
+        setBranches(data);
+        if (data.length === 1) {
+          setForm((prev) => ({ ...prev, branch_id: String(data[0].id) }));
+        }
+      })
+      .catch(() => setError("Could not load campus branches. Make sure the backend is running."))
+      .finally(() => setBranchesLoading(false));
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,6 +53,7 @@ export default function RegisterPage() {
     try {
       const { email } = await register({
         ...form,
+        branch_id: parseInt(form.branch_id, 10),
         batch_year: form.batch_year ? parseInt(form.batch_year) : undefined,
       });
       router.push(`/verify-email?email=${encodeURIComponent(email)}`);
@@ -68,12 +90,42 @@ export default function RegisterPage() {
               <option value="student">Student</option>
               <option value="alumni">Alumni</option>
             </select>
-            <p className="mt-1 text-xs text-slate-500">Faculty and staff accounts are created by your school admin.</p>
+            <p className="mt-1 text-xs text-slate-500">
+              Choose <strong>Student</strong> if you are currently enrolled. Choose <strong>Alumni</strong> if you
+              graduated or left this school (including if you teach elsewhere now). Faculty and staff are added by
+              your school admin.
+            </p>
           </div>
-          <Input label="Batch Year (optional)" type="number" value={form.batch_year} onChange={(e) => setForm({ ...form, batch_year: e.target.value })} />
+          <div>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Campus Branch</label>
+            <select
+              value={form.branch_id}
+              onChange={(e) => setForm({ ...form, branch_id: e.target.value })}
+              className={selectClassName}
+              required
+              disabled={branchesLoading || branches.length === 0}
+            >
+              <option value="">
+                {branchesLoading ? "Loading campuses..." : "Select your campus"}
+              </option>
+              {branches.map((branch) => (
+                <option key={branch.id} value={branch.id}>
+                  {branch.name}
+                  {branch.location ? ` · ${branch.location}` : ""}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-slate-500">Branches are specific to {branding.app_name}.</p>
+          </div>
+          <Input
+            label={form.role === "alumni" ? "Graduation year (class of)" : "Expected graduation year (optional)"}
+            type="number"
+            value={form.batch_year}
+            onChange={(e) => setForm({ ...form, batch_year: e.target.value })}
+          />
           <p className="text-xs text-slate-500">After signup, we&apos;ll email you a verification link before you can sign in.</p>
           {error && <p className="text-sm text-red-500 text-center">{error}</p>}
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button type="submit" className="w-full" disabled={loading || branchesLoading || branches.length === 0}>
             {loading ? "Creating account..." : "Create Account"}
           </Button>
         </form>

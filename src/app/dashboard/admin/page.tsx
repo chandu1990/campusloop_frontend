@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { LayoutDashboard, Users, Flag, Building2, Palette } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { DashboardPageShell } from "@/components/layout/DashboardPageShell";
 import { AdminOverviewPanel, type AdminDashboardCharts } from "@/components/admin/AdminOverviewPanel";
 import { AdminUsersPanel } from "@/components/admin/AdminUsersPanel";
 import { AdminReportsPanel } from "@/components/admin/AdminReportsPanel";
@@ -60,12 +61,11 @@ export default function AdminPage() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-2xl sm:text-3xl font-bold mb-2">Admin Dashboard</h1>
-          <p className="text-slate-500">Manage users, moderation, branches, and institution settings.</p>
-        </div>
-
+      <DashboardPageShell
+        title="Admin Dashboard"
+        subtitle="Manage users, moderation, branches, and institution settings."
+        width="full"
+      >
         <div className="flex flex-wrap gap-2 mb-8 p-1.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/50 w-fit">
           {tabs
             .filter((item) => !item.adminOnly || isAdmin)
@@ -107,7 +107,7 @@ export default function AdminPage() {
         {tab === "branches" && token && <AdminBranchesPanel token={token} />}
 
         {tab === "branding" && isAdmin && token && <AdminBrandingPanel token={token} />}
-      </div>
+      </DashboardPageShell>
     </DashboardLayout>
   );
 }

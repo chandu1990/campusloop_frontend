@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { DashboardPageShell } from "@/components/layout/DashboardPageShell";
 import { EventAttendeesModal } from "@/components/events/EventAttendeesModal";
 import {
   buildEventPayload,
+  eventsListHref,
+  eventListFilterFromEvent,
+  parseEventListFilter,
   EventFormModal,
   type EventFormValues,
 } from "@/components/events/EventFormModal";
@@ -24,8 +28,10 @@ import type { Event } from "@/lib/types";
 export default function EventDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { token, user } = useAuth();
   const eventId = Number(params.id);
+  const listFilter = parseEventListFilter(searchParams.get("filter"));
 
   const [event, setEvent] = useState<Event | null>(null);
   const [loading, setLoading] = useState(true);
@@ -82,16 +88,23 @@ export default function EventDetailPage() {
   const handleDelete = async () => {
     if (!token || !event) return;
     if (!window.confirm(`Delete "${event.title}"? This cannot be undone.`)) return;
+    const backHref = eventsListHref(
+      searchParams.get("filter") ? listFilter : eventListFilterFromEvent(event)
+    );
     await api.deleteEvent(token, event.id);
-    router.push("/dashboard/events");
+    router.push(backHref);
   };
 
   if (!token || !user) return null;
 
+  const backHref = event
+    ? eventsListHref(searchParams.get("filter") ? listFilter : eventListFilterFromEvent(event))
+    : eventsListHref(listFilter);
+
   return (
     <DashboardLayout>
-      <div className="max-w-4xl mx-auto">
-        <EventDetailHeader />
+      <DashboardPageShell width="wide">
+        <EventDetailHeader backHref={backHref} />
 
         {rsvpMessage && (
           <div className="mb-4 rounded-xl bg-brand-primary/10 text-brand-primary px-4 py-3 text-sm font-medium">
@@ -115,7 +128,7 @@ export default function EventDetailPage() {
             onViewAttendees={() => setAttendeesOpen(true)}
           />
         ) : null}
-      </div>
+      </DashboardPageShell>
 
       {event && (
         <>

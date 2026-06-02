@@ -16,6 +16,7 @@ export interface AdminUserFormValues {
   role: string;
   branch_id: string;
   batch_year: string;
+  alumni_of_institution: boolean;
   bio: string;
   current_company: string;
   current_position: string;
@@ -45,6 +46,7 @@ function emptyForm(defaultRole = "faculty"): AdminUserFormValues {
     role: defaultRole,
     branch_id: "",
     batch_year: "",
+    alumni_of_institution: false,
     bio: "",
     current_company: "",
     current_position: "",
@@ -62,6 +64,7 @@ function formFromUser(user: User): AdminUserFormValues {
     role: user.role,
     branch_id: user.branch?.id ? String(user.branch.id) : "",
     batch_year: user.batch_year ? String(user.batch_year) : "",
+    alumni_of_institution: Boolean(user.alumni_of_institution),
     bio: user.bio || "",
     current_company: user.current_company || "",
     current_position: user.current_position || "",
@@ -201,11 +204,24 @@ export function AdminUserFormModal({
             </select>
           </div>
           <Input
-            label="Batch Year"
+            label="Batch Year / Class of"
             type="number"
             value={form.batch_year}
             onChange={(e) => updateField("batch_year", e.target.value)}
           />
+          {form.role !== "alumni" && (
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.alumni_of_institution}
+                onChange={(e) => updateField("alumni_of_institution", e.target.checked)}
+                className="mt-1"
+              />
+              <span className="text-sm text-slate-600 dark:text-slate-400">
+                Alumnus of this school (e.g. faculty who studied here). Shows on their profile and network card.
+              </span>
+            </label>
+          )}
           <Input
             label="Current Company"
             value={form.current_company}

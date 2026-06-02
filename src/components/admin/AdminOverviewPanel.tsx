@@ -260,9 +260,9 @@ export function AdminOverviewPanel({
 
   return (
     <div className="space-y-8">
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-primary via-indigo-700 to-violet-800 p-6 sm:p-8 text-white shadow-xl shadow-indigo-900/20">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-primary via-brand-primary/90 to-brand-secondary/80 p-6 sm:p-8 text-white shadow-xl shadow-brand-primary/20">
         <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
-        <div className="absolute bottom-0 left-0 w-48 h-48 bg-cyan-400/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/4" />
+        <div className="absolute bottom-0 left-0 w-48 h-48 bg-brand-secondary/30 rounded-full blur-3xl translate-y-1/2 -translate-x-1/4" />
         <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-sm mb-3">

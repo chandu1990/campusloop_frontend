@@ -15,8 +15,8 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Avatar } from "@/components/ui/Avatar";
 import { EventAttendeesModal } from "@/components/events/EventAttendeesModal";
-import { EventRsvpActions, type RsvpStatus } from "@/components/events/EventRsvpActions";
-import { canManageEvent } from "@/components/events/EventFormModal";
+import { EventRsvpActions, canUserRsvpToEvents, type RsvpStatus } from "@/components/events/EventRsvpActions";
+import { canManageEvent, isEventUpcoming } from "@/components/events/EventFormModal";
 import type { Event } from "@/lib/types";
 
 function formatEventDate(iso: string) {
@@ -51,9 +51,9 @@ export function EventDetailView({
   onDelete,
   onViewAttendees,
 }: EventDetailViewProps) {
-  const isUpcoming = new Date(event.starts_at) >= new Date();
+  const isUpcoming = isEventUpcoming(event);
   const canManage = canManageEvent(userId, userRole, event);
-  const showRsvp = isUpcoming && event.status === "published";
+  const showRsvp = isUpcoming && event.status === "published" && canUserRsvpToEvents(userRole);
 
   return (
     <Card className="overflow-hidden">
@@ -149,7 +149,7 @@ export function EventDetailView({
           </div>
 
           <div className="flex flex-col items-stretch sm:items-end gap-3 lg:min-w-[240px]">
-            {canManage && onEdit && onDelete && (
+            {canManage && isUpcoming && onEdit && onDelete && (
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" onClick={onEdit}>
                   <Pencil className="w-4 h-4 mr-2" />

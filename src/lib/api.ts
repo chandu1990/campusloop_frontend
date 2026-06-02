@@ -12,15 +12,23 @@ class ApiError extends Error {
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { token, skipTenant, headers, ...rest } = options;
 
-  const response = await fetch(`${API_URL}${path}`, {
-    ...rest,
-    headers: {
-      "Content-Type": "application/json",
-      ...(skipTenant ? {} : { "X-Tenant-Slug": TENANT_SLUG }),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...headers,
-    },
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      ...rest,
+      headers: {
+        "Content-Type": "application/json",
+        ...(skipTenant ? {} : { "X-Tenant-Slug": TENANT_SLUG }),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...headers,
+      },
+    });
+  } catch {
+    throw new ApiError(
+      0,
+      `Cannot reach the server at ${API_URL}. Start the backend with: cd campusloop_backend && bundle exec rails server -p 3001`
+    );
+  }
 
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
@@ -122,9 +130,9 @@ export const api = {
       { token }
     ),
 
-  getEvents: (token: string, filter = "upcoming") =>
+  getEvents: (token: string, filter = "upcoming", page = 1) =>
     request<import("./types").PaginatedResponse<import("./types").Event>>(
-      `/api/v1/events?filter=${filter}`,
+      `/api/v1/events?filter=${filter}&page=${page}`,
       { token }
     ),
 
@@ -381,6 +389,12 @@ export const api = {
       body: JSON.stringify({ user: data }),
     });
   },
+
+  graduate: (token: string, userId: number) =>
+    request<{ message: string; user: import("./types").User }>(`/api/v1/users/${userId}/graduate`, {
+      method: "POST",
+      token,
+    }),
 
   uploadFile: (token: string, file: File) => {
     const formData = new FormData();

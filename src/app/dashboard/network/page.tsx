@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MessageCircle, Users } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { DashboardPageShell } from "@/components/layout/DashboardPageShell";
 import { Card } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
 import { Input } from "@/components/ui/Input";
@@ -11,10 +12,11 @@ import { Pagination } from "@/components/ui/Pagination";
 import { useAuth } from "@/contexts/AuthContext";
 import { api } from "@/lib/api";
 import { getStartChatFeedback } from "@/lib/messaging";
+import { formatUserRole } from "@/lib/userDisplay";
 import type { User } from "@/lib/types";
 
 export default function NetworkPage() {
-  const { token } = useAuth();
+  const { token, user: currentUser } = useAuth();
   const router = useRouter();
   const [users, setUsers] = useState<User[]>([]);
   const [query, setQuery] = useState("");
@@ -52,13 +54,14 @@ export default function NetworkPage() {
     api
       .getUsers(token, params)
       .then(({ data, meta }) => {
-        setUsers(data);
+        const members = currentUser ? data.filter((u) => u.id !== currentUser.id) : data;
+        setUsers(members);
         setTotalPages(meta.total_pages);
         setTotalCount(meta.total_count);
         setPerPage(meta.per_page);
       })
       .finally(() => setLoading(false));
-  }, [token, query, page]);
+  }, [token, query, page, currentUser?.id]);
 
   const startChat = async (userId: number) => {
     if (!token) return;
@@ -94,16 +97,10 @@ export default function NetworkPage() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-4xl mx-auto">
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-6">
-          <div>
-            <h1 className="text-2xl font-bold">Explore Network</h1>
-            {!loading && totalCount > 0 && (
-              <p className="text-sm text-slate-500 mt-1">{totalCount} members in your network</p>
-            )}
-          </div>
-        </div>
-
+      <DashboardPageShell
+        title="Explore Network"
+        subtitle={!loading && totalCount > 0 ? `${totalCount} members in your network` : "Find and connect with people in your community."}
+      >
         <Input
           placeholder="Search by name, skills, company..."
           value={query}
@@ -130,7 +127,7 @@ export default function NetworkPage() {
           </Card>
         ) : (
           <>
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
               {users.map((user) => (
                 <Card key={user.id} hover className="p-5">
                   <div className="flex items-start gap-4">
@@ -142,10 +139,7 @@ export default function NetworkPage() {
                     />
                     <div className="flex-1 min-w-0">
                       <h3 className="font-semibold">{user.full_name}</h3>
-                      <p className="text-sm text-slate-500 capitalize">
-                        {user.role}
-                        {user.batch_year ? ` · ${user.batch_year}` : ""}
-                      </p>
+                      <p className="text-sm text-slate-500">{formatUserRole(user)}</p>
                       {user.current_company && (
                         <p className="text-sm text-brand-primary mt-1">
                           {user.current_position} at {user.current_company}
@@ -186,7 +180,7 @@ export default function NetworkPage() {
             />
           </>
         )}
-      </div>
+      </DashboardPageShell>
     </DashboardLayout>
   );
 }

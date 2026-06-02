@@ -37,6 +37,7 @@ function buildPayload(values: AdminUserFormValues) {
   }
   if (values.branch_id) payload.branch_id = parseInt(values.branch_id, 10);
   if (values.batch_year) payload.batch_year = parseInt(values.batch_year, 10);
+  payload.alumni_of_institution = values.alumni_of_institution;
 
   return payload;
 }

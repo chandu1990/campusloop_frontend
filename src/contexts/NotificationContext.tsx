@@ -45,8 +45,12 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
   const refreshNotifications = useCallback(async () => {
     if (!token) return;
-    const { data } = await api.getNotifications(token);
-    setNotifications(data);
+    try {
+      const { data } = await api.getNotifications(token);
+      setNotifications(data);
+    } catch {
+      // API may be down or session expired — don't crash the dashboard
+    }
   }, [token]);
 
   useEffect(() => {
@@ -55,7 +59,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    refreshNotifications();
+    void refreshNotifications();
   }, [token, refreshNotifications]);
 
   useEffect(() => {

@@ -3,6 +3,7 @@ export interface TenantBranding {
   logo_url: string | null;
   primary_color: string;
   secondary_color: string;
+  accent_color: string;
   homepage_background_url: string | null;
   institution_details: string | null;
 }
@@ -22,6 +23,7 @@ export interface User {
   full_name: string;
   role: string;
   batch_year?: number;
+  alumni_of_institution?: boolean;
   branch?: Branch | null;
   profile_photo_url?: string | null;
   online_status?: string;

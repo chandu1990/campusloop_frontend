@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { disconnectCable } from "@/lib/actioncable";
 import type { User } from "@/lib/types";
@@ -28,6 +29,7 @@ function clearStoredSession(
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -100,6 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     disconnectCable();
     clearStoredSession(setToken, setUser);
+    router.replace("/login");
   };
 
   return (

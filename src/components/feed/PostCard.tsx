@@ -220,7 +220,7 @@ export function PostCard({
     <>
     <Card
       id={`post-${post.id}`}
-      className={`p-6 mb-4 transition-shadow ${
+      className={`p-5 sm:p-6 mb-0 transition-shadow ${
         highlighted ? "ring-2 ring-brand-primary shadow-lg" : ""
       }`}
     >
@@ -324,13 +324,13 @@ export function PostCard({
       ) : post.shared_post ? (
         <>
           {post.content && (
-            <p className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap mb-4">{post.content}</p>
+            <p className="text-[15px] leading-relaxed text-slate-700 dark:text-slate-300 whitespace-pre-wrap mb-4">{post.content}</p>
           )}
           <SharedPostEmbed post={post.shared_post} />
         </>
       ) : (
         <>
-          <p className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap mb-4">{post.content}</p>
+          <p className="text-[15px] leading-relaxed text-slate-700 dark:text-slate-300 whitespace-pre-wrap mb-4">{post.content}</p>
           <PostMediaGallery media={resolvePostMedia(post.media, post.media_urls)} />
         </>
       )}
